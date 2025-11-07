@@ -1,6 +1,8 @@
 import os
 # hugging face镜像设置，如果国内环境无法使用启用该设置
 # os.environ['HF_ENDPOINT'] = 'https://hf-mirror.com'
+from langchain_core.output_parsers import StrOutputParser # <--- 1. 导入解析器
+from langchain_core.runnables import RunnablePassthrough # <--- (可选) 导入
 from dotenv import load_dotenv
 from langchain_community.document_loaders import UnstructuredMarkdownLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -50,7 +52,8 @@ llm = ChatDeepSeek(
     model="deepseek-chat",
     temperature=0.7,
     max_tokens=2048,
-    api_key=os.getenv("DEEPSEEK_API_KEY")
+    api_key=os.getenv("DEEPSEEK_API_KEY"),
+    # base_url="https://api.deepseek.com/v1"
 )
 
 # 用户查询
@@ -62,3 +65,25 @@ docs_content = "\n\n".join(doc.page_content for doc in retrieved_docs)
 
 answer = llm.invoke(prompt.format(question=question, context=docs_content))
 print(answer)
+
+# # 1. (可选) 创建一个 Runnable，用于格式化文档
+# def format_docs(docs):
+#     return "\n\n".join(doc.page_content for doc in docs)
+
+# # 2. (可选) 定义检索器
+# retriever = vectorstore.as_retriever(search_kwargs={"k": 3})
+
+# # 3. 构建你的 "链" (Chain)
+# chain = (
+#     {"context": retriever | format_docs, "question": RunnablePassthrough()}
+#     | prompt
+#     | llm
+#     | StrOutputParser()  # <--- 4. 在最后添加字符串输出解析器
+# )
+
+# # 5. 调用链
+# question = "文中举了哪些例子？"
+# answer = chain.invoke(question)
+
+# # 6. 打印结果 (现在 answer 就是一个干净的字符串了)
+# print(answer)
