@@ -1,8 +1,8 @@
 import os
 # hugging face镜像设置，如果国内环境无法使用启用该设置
-# os.environ['HF_ENDPOINT'] = 'https://hf-mirror.com'
-from langchain_core.output_parsers import StrOutputParser # <--- 1. 导入解析器
-from langchain_core.runnables import RunnablePassthrough # <--- (可选) 导入
+os.environ['HF_ENDPOINT'] = 'https://hf-mirror.com'
+# from langchain_core.output_parsers import StrOutputParser # <--- 1. 导入解析器
+# from langchain_core.runnables import RunnablePassthrough # <--- (可选) 导入
 from dotenv import load_dotenv
 from langchain_community.document_loaders import UnstructuredMarkdownLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -63,8 +63,11 @@ question = "文中举了哪些例子？"
 retrieved_docs = vectorstore.similarity_search(question, k=3)
 docs_content = "\n\n".join(doc.page_content for doc in retrieved_docs)
 
-answer = llm.invoke(prompt.format(question=question, context=docs_content))
-print(answer)
+# answer = llm.invoke(prompt.format(question=question, context=docs_content))
+# print(answer)
+
+answer_message = llm.invoke(prompt.format(question=question, context=docs_content))
+print(answer_message.content)
 
 # # 1. (可选) 创建一个 Runnable，用于格式化文档
 # def format_docs(docs):
